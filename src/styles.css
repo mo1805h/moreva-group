@@ -346,3 +346,42 @@ a.plist__row:hover { padding-left: 16px; }
   .cartouche__cell--brand { grid-column: 1 / -1; border-right: 0 !important; }
   .cartouche__cell:nth-last-child(-n+2) { border-bottom: 0 !important; }
 }
+
+/* ---------------- language switch ---------------- */
+.header__right { justify-self: end; display: flex; align-items: center; gap: 34px; }
+.nav { justify-self: auto; }
+.lang { display: flex; align-items: center; font-size: 12px; letter-spacing: .12em; font-weight: 500; }
+.lang button { padding: 6px 2px; opacity: .45; transition: opacity .3s; }
+.lang button.on, .lang button:hover { opacity: 1; }
+.lang__sep { opacity: .35; margin: 0 6px; }
+@media (max-width: 860px) {
+  .header__right { gap: 22px; }
+}
+
+/* ---------------- WhatsApp ---------------- */
+.wa-float {
+  position: fixed; right: var(--pad); bottom: var(--pad); z-index: 70;
+  display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 16px;
+  background: #121212; color: #fff; border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 10px 30px rgba(0,0,0,.18); transition: background .3s, transform .4s var(--ease);
+}
+.wa-float:hover { background: #1f8f4e; transform: translateY(-2px); }
+.wa-float.is-hidden { opacity: 0; transform: translateY(20px); pointer-events: none; }
+.wa-float { transition: background .3s, transform .5s var(--ease), opacity .5s var(--ease); }
+.wa-float__label { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; max-width: 0; overflow: hidden; white-space: nowrap; transition: max-width .6s var(--ease); }
+.wa-float:hover .wa-float__label { max-width: 220px; }
+@media (hover: none) { .wa-float { width: 52px; padding: 0; justify-content: center; } .wa-float__label { display: none; } }
+
+.wa-btn {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 12px; padding: 18px 20px;
+  background: var(--ink); color: var(--paper); transition: background .3s;
+}
+.wa-btn:hover { background: #1f8f4e; }
+.wa-btn span:not(.wa-btn__num) { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; }
+.wa-btn__num { grid-column: 2; font-size: 15px; opacity: .7; }
+.contact__info .wa-btn:hover { color: var(--paper); border-color: transparent; }
+
+/* ---------------- logo in footer, smaller team cards ---------------- */
+.cartouche__logo { height: 44px; width: auto; max-width: 260px; object-fit: contain; object-position: left; filter: brightness(0) invert(1); margin: 2px 0 6px; }
+.team__grid { grid-template-columns: repeat(auto-fill, minmax(170px, 210px)); }
+.member__img { aspect-ratio: 4 / 5; }

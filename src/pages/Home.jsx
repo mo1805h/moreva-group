@@ -6,10 +6,13 @@ import Media from '../components/Media'
 import Reveal from '../components/Reveal'
 import WordReveal from '../components/WordReveal'
 import ServiceList from '../components/ServiceList'
+import { useLang, localizeProject } from '../lib/i18n'
 
 export default function Home() {
   const { settings } = useSettings()
-  const [projects, setProjects] = useState([])
+  const { lang, t } = useLang()
+  const [rows, setProjects] = useState([])
+  const projects = rows.map((p) => localizeProject(p, lang))
   const [current, setCurrent] = useState(0)
   const slidesRef = useRef(null)
 
@@ -42,12 +45,12 @@ export default function Home() {
             <h1 className="hero-title">{h.title}</h1>
             <div className="slide__bar">
               <span>{h.subtitle}</span>
-              <span className="slide__scroll">Défiler ↓</span>
+              <span className="slide__scroll">{t('scroll')}</span>
             </div>
           </div>
         </div>
         {projects.map((p, i) => (
-          <Link to={`/projets/${p.slug}`} className="slide" key={p.id} data-cursor="Voir le projet">
+          <Link to={`/projets/${p.slug}`} className="slide" key={p.id} data-cursor={t('view_project')}>
             <Media url={p.cover_url} type={p.cover_type} autoPlay className="slide__media" alt={p.title} />
             <div className="slide__shade" />
             <div className="slide__content">

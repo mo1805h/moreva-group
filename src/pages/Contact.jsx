@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { useSettings } from '../lib/settings'
+import { useLang } from '../lib/i18n'
+import { waLink, WhatsAppIcon } from '../components/WhatsAppButton'
 
 export default function Contact() {
   const { settings } = useSettings()
+  const { t } = useLang()
   const c = settings.contact
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' })
   const [state, setState] = useState('idle')
@@ -16,7 +19,7 @@ export default function Contact() {
     if (!error) setForm({ name: '', email: '', phone: '', message: '' })
   }
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
-  const wa = c.whatsapp ? `https://wa.me/${c.whatsapp.replace(/[^\d]/g, '')}` : null
+  const wa = waLink(c.whatsapp, t('wa_message'))
 
   return (
     <main className="page wrap contact">
@@ -24,20 +27,24 @@ export default function Contact() {
       <h1 className="page-title contact__title">{c.title}</h1>
       <div className="contact__grid">
         <div className="contact__info">
-          {c.email && <div><p className="label">E-mail</p><a href={`mailto:${c.email}`}>{c.email}</a></div>}
-          {c.phone && <div><p className="label">Téléphone</p><a href={`tel:${c.phone.replace(/\s/g, '')}`}>{c.phone}</a></div>}
-          {wa && <div><p className="label">WhatsApp</p><a href={wa} target="_blank" rel="noreferrer">{c.whatsapp}</a></div>}
-          {c.address && <div><p className="label">Adresse</p><p>{c.address}</p></div>}
-          {c.hours && <div><p className="label">Horaires</p><p>{c.hours}</p></div>}
+          {wa && (
+            <a className="wa-btn" href={wa} target="_blank" rel="noreferrer">
+              <WhatsAppIcon size={20} /><span>{t('wa_cta')}</span><span className="wa-btn__num">{c.whatsapp}</span>
+            </a>
+          )}
+          {c.phone && <div><p className="label">{t('phone')}</p><a href={`tel:${c.phone.replace(/\s/g, '')}`}>{c.phone}</a></div>}
+          {c.email && <div><p className="label">{t('email')}</p><a href={`mailto:${c.email}`}>{c.email}</a></div>}
+          {c.address && <div><p className="label">{t('address')}</p><p>{c.address}</p></div>}
+          {c.hours && <div><p className="label">{t('hours')}</p><p>{c.hours}</p></div>}
         </div>
         <form className="contact__form" onSubmit={submit}>
-          <label>Nom<input required value={form.name} onChange={set('name')} maxLength={200} /></label>
-          <label>E-mail<input required type="email" value={form.email} onChange={set('email')} maxLength={200} /></label>
-          <label>Téléphone<input value={form.phone} onChange={set('phone')} maxLength={50} /></label>
-          <label>Votre projet<textarea required rows={5} value={form.message} onChange={set('message')} maxLength={5000} /></label>
-          <button className="btn" disabled={state === 'sending'}>{state === 'sending' ? 'Envoi…' : 'Envoyer →'}</button>
-          {state === 'sent' && <p className="form-note">Merci, votre message a bien été envoyé.</p>}
-          {state === 'error' && <p className="form-note form-note--err">Une erreur est survenue. Réessayez ou écrivez-nous par e-mail.</p>}
+          <label>{t('f_name')}<input required value={form.name} onChange={set('name')} maxLength={200} autoComplete="name" /></label>
+          <label>{t('f_email')}<input required type="email" value={form.email} onChange={set('email')} maxLength={200} autoComplete="email" /></label>
+          <label>{t('f_phone')}<input type="tel" value={form.phone} onChange={set('phone')} maxLength={50} autoComplete="tel" /></label>
+          <label>{t('f_message')}<textarea required rows={5} value={form.message} onChange={set('message')} maxLength={5000} /></label>
+          <button className="btn" disabled={state === 'sending'}>{state === 'sending' ? t('sending') : t('send')}</button>
+          {state === 'sent' && <p className="form-note">{t('sent')}</p>}
+          {state === 'error' && <p className="form-note form-note--err">{t('send_error')}</p>}
         </form>
       </div>
     </main>

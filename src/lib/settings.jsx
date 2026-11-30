@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react'
 import { supabase } from './supabase'
+import { useLang, overlay } from './i18n'
 
 const Ctx = createContext(null)
 
@@ -8,6 +9,7 @@ export const DEFAULTS = {
   short_name: 'MORÉVA',
   tagline: 'Architecture & Construction',
   accent_color: '#b4532a',
+  logo_url: '',
   hero: { title: '', subtitle: '', media_url: '', media_type: 'image' },
   intro: { label: '', text: '' },
   studio: { title: 'Le studio', text: '', image_url: '', stats: [] },
@@ -21,6 +23,8 @@ export const DEFAULTS = {
   timezone: 'Africa/Ouagadougou',
   coordinates: '12°22′N  1°31′W',
   team: [],
+  expertise: { intro: '' },
+  en: {},
 }
 
 function merge(base, over) {
@@ -35,14 +39,23 @@ function merge(base, over) {
 }
 
 export function SettingsProvider({ children }) {
-  const [settings, setSettings] = useState(null)
+  const { lang } = useLang()
+  const [raw, setRaw] = useState(null)
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('site_settings').select('data').eq('id', 'main').maybeSingle()
-    setSettings(merge(DEFAULTS, data?.data || {}))
+    setRaw(merge(DEFAULTS, data?.data || {}))
   }, [])
 
   useEffect(() => { load() }, [load])
+
+  // Settings as displayed: French base, English overrides when lang = en
+  const settings = useMemo(() => {
+    if (!raw) return null
+    if (lang !== 'en') return raw
+    const { en, ...base } = raw
+    return overlay(base, en || {})
+  }, [raw, lang])
 
   useEffect(() => {
     if (!settings) return
@@ -50,9 +63,13 @@ export function SettingsProvider({ children }) {
     if (settings.seo?.title) document.title = settings.seo.title
     const meta = document.querySelector('meta[name="description"]')
     if (meta && settings.seo?.description) meta.setAttribute('content', settings.seo.description)
+    if (settings.logo_url) {
+      const icon = document.querySelector('link[rel="icon"]')
+      if (icon) { icon.href = settings.logo_url; icon.removeAttribute('type') }
+    }
   }, [settings])
 
-  return <Ctx.Provider value={{ settings, reload: load }}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={{ settings, raw, reload: load }}>{children}</Ctx.Provider>
 }
 
 export const useSettings = () => useContext(Ctx)

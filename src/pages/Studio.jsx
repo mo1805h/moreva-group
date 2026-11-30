@@ -1,9 +1,11 @@
 import { useSettings } from '../lib/settings'
 import Media from '../components/Media'
 import Reveal from '../components/Reveal'
+import { useLang } from '../lib/i18n'
 
 export default function Studio() {
   const { settings } = useSettings()
+  const { t } = useLang()
   const s = settings.studio
   const team = (settings.team || []).filter((m) => m.name)
   const paras = (s.text || '').split(/\n{2,}/)
@@ -15,7 +17,7 @@ export default function Studio() {
       </div>
       {s.image_url && <div className="studio__img"><Media url={s.image_url} autoPlay alt={s.title} /></div>}
       <section className="studio wrap">
-        <p className="label">Le bureau</p>
+        <p className="label">{t('the_office')}</p>
         <div className="studio__text">
           {paras[0] && <Reveal as="p" className="studio__lead">{paras[0]}</Reveal>}
           {paras.slice(1).map((t, i) => <Reveal as="p" key={i}>{t}</Reveal>)}
@@ -35,7 +37,7 @@ export default function Studio() {
 
       {team.length > 0 && (
         <section className="team wrap">
-          <p className="label">Équipe</p>
+          <p className="label">{t('team')}</p>
           <div className="team__grid">
             {team.map((m, i) => (
               <Reveal key={i} className="member" delay={i * 70}>

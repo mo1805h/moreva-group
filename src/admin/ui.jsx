@@ -73,7 +73,36 @@ export function MediaPicker({ label, hint, url, type, onChange, folder = 'site',
   )
 }
 
-export function ListEditor({ label, items, onChange, fields, addLabel = 'Ajouter', empty }) {
+/** Small square upload slot used inside list rows (team photos, service images) */
+export function MiniUpload({ url, onChange, folder = 'site', label = 'Photo' }) {
+  const input = useRef(null)
+  const [busy, setBusy] = useState(false)
+  const pick = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setBusy(true)
+    try { const r = await uploadFile(file, folder); onChange(r.url) } catch (ex) { alert(ex.message) }
+    setBusy(false)
+    e.target.value = ''
+  }
+  return (
+    <div className="a-mini">
+      <button type="button" className="a-mini__thumb" onClick={() => input.current.click()} title={`Téléverser — ${label}`}>
+        {url ? <img src={url} alt="" /> : <span>{busy ? '…' : `+ ${label}`}</span>}
+      </button>
+      <input ref={input} type="file" accept="image/*" hidden onChange={pick} />
+      {url && <button type="button" className="a-link" onClick={() => onChange('')}>Retirer</button>}
+    </div>
+  )
+}
+
+/**
+ * Editable list of objects.
+ * fields: [{ key, label, multiline?, type?: 'image' }]
+ * fixed: true → no add / remove / reorder (used for translations, which follow the French list)
+ * placeholders: optional array of objects whose values are shown as placeholders (French text while editing English)
+ */
+export function ListEditor({ label, hint, items, onChange, fields, addLabel = 'Ajouter', empty, fixed = false, placeholders, folder = 'site' }) {
   const list = items || []
   const update = (i, k, v) => onChange(list.map((it, j) => (j === i ? { ...it, [k]: v } : it)))
   const move = (i, d) => {
@@ -82,29 +111,36 @@ export function ListEditor({ label, items, onChange, fields, addLabel = 'Ajouter
     const copy = [...list];[copy[i], copy[j]] = [copy[j], copy[i]]
     onChange(copy)
   }
+  const ph = (i, f) => placeholders?.[i]?.[f.key] || f.label
   return (
     <div className="a-field">
       <span className="a-field__label">{label}</span>
       <div className="a-list">
         {list.map((it, i) => (
           <div className="a-list__row" key={i}>
+            {fields.filter((f) => f.type === 'image').map((f) => (
+              <MiniUpload key={f.key} url={it[f.key]} label={f.label} folder={folder} onChange={(v) => update(i, f.key, v)} />
+            ))}
             <div className="a-list__fields">
-              {fields.map((f) => (
+              {fields.filter((f) => f.type !== 'image').map((f) => (
                 f.multiline
-                  ? <textarea key={f.key} rows={2} placeholder={f.label} value={it[f.key] || ''} onChange={(e) => update(i, f.key, e.target.value)} />
-                  : <input key={f.key} placeholder={f.label} value={it[f.key] || ''} onChange={(e) => update(i, f.key, e.target.value)} />
+                  ? <textarea key={f.key} rows={2} placeholder={ph(i, f)} value={it[f.key] || ''} onChange={(e) => update(i, f.key, e.target.value)} />
+                  : <input key={f.key} placeholder={ph(i, f)} value={it[f.key] || ''} onChange={(e) => update(i, f.key, e.target.value)} />
               ))}
             </div>
-            <div className="a-list__tools">
-              <button type="button" onClick={() => move(i, -1)} title="Monter">↑</button>
-              <button type="button" onClick={() => move(i, 1)} title="Descendre">↓</button>
-              <button type="button" onClick={() => onChange(list.filter((_, j) => j !== i))} title="Supprimer">✕</button>
-            </div>
+            {!fixed && (
+              <div className="a-list__tools">
+                <button type="button" onClick={() => move(i, -1)} title="Monter">↑</button>
+                <button type="button" onClick={() => move(i, 1)} title="Descendre">↓</button>
+                <button type="button" onClick={() => onChange(list.filter((_, j) => j !== i))} title="Supprimer">✕</button>
+              </div>
+            )}
           </div>
         ))}
         {list.length === 0 && empty && <p className="a-muted">{empty}</p>}
-        <button type="button" className="a-btn a-btn--ghost" onClick={() => onChange([...list, Object.fromEntries(fields.map((f) => [f.key, '']))])}>+ {addLabel}</button>
+        {!fixed && <button type="button" className="a-btn a-btn--ghost" onClick={() => onChange([...list, Object.fromEntries(fields.map((f) => [f.key, '']))])}>+ {addLabel}</button>}
       </div>
+      {hint && <span className="a-field__hint">{hint}</span>}
     </div>
   )
 }

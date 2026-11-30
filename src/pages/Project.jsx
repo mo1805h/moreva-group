@@ -3,12 +3,17 @@ import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Media from '../components/Media'
 import Reveal from '../components/Reveal'
+import { useLang, localizeProject, localizeMedia } from '../lib/i18n'
 
 export default function Project() {
   const { slug } = useParams()
-  const [p, setP] = useState(undefined)
-  const [media, setMedia] = useState([])
-  const [next, setNext] = useState(null)
+  const { lang, t } = useLang()
+  const [rawP, setP] = useState(undefined)
+  const [rawMedia, setMedia] = useState([])
+  const [rawNext, setNext] = useState(null)
+  const p = rawP ? localizeProject(rawP, lang) : rawP
+  const media = rawMedia.map((m) => localizeMedia(m, lang))
+  const next = rawNext ? localizeProject(rawNext, lang) : null
   const [lightbox, setLightbox] = useState(null)
 
   useEffect(() => {
@@ -21,7 +26,7 @@ export default function Project() {
       if (!data) return
       const [{ data: m }, { data: all }] = await Promise.all([
         supabase.from('project_media').select('*').eq('project_id', data.id).order('sort_order'),
-        supabase.from('projects').select('slug,title,cover_url,cover_type,sort_order').eq('published', true).order('sort_order'),
+        supabase.from('projects').select('slug,title,title_en,cover_url,cover_type,sort_order').eq('published', true).order('sort_order'),
       ])
       if (!alive) return
       setMedia(m || [])
@@ -42,10 +47,10 @@ export default function Project() {
     return () => window.removeEventListener('keydown', onKey)
   }, [lightbox, media.length])
 
-  if (p === undefined) return <main className="page wrap"><p className="muted">Chargement…</p></main>
-  if (p === null) return <main className="page wrap"><h1 className="page-title">Projet introuvable</h1><Link to="/projets" className="link-line">← Projets</Link></main>
+  if (p === undefined) return <main className="page wrap"><p className="muted">{t('loading')}</p></main>
+  if (p === null) return <main className="page wrap"><h1 className="page-title">{t('not_found_project')}</h1><Link to="/projets" className="link-line">{t('back_projects')}</Link></main>
 
-  const facts = [['Lieu', p.location], ['Année', p.year], ['Catégorie', p.category], ['Statut', p.status], ['Surface', p.area], ['Client', p.client]].filter(([, v]) => v)
+  const facts = [[t('location'), p.location], [t('year'), p.year], [t('category'), p.category], [t('status'), p.status], [t('area'), p.area], [t('client'), p.client]].filter(([, v]) => v)
 
   return (
     <main className="project">
@@ -68,7 +73,7 @@ export default function Project() {
           {media.map((m, i) => (
             <Reveal key={m.id} as="figure" className={`gallery__item gallery__item--${['full', 'half', 'half', 'offset'][i % 4]}`}>
               {m.type === 'image'
-                ? <button className="gallery__btn" data-cursor="Agrandir" onClick={() => setLightbox(i)}><Media url={m.url} type="image" alt={m.caption || p.title} /></button>
+                ? <button className="gallery__btn" data-cursor={t('enlarge')} onClick={() => setLightbox(i)}><Media url={m.url} type="image" alt={m.caption || p.title} /></button>
                 : <Media url={m.url} type={m.type} controls alt={m.caption || p.title} />}
               {m.caption && <figcaption>{m.caption}</figcaption>}
             </Reveal>
@@ -77,9 +82,9 @@ export default function Project() {
       )}
 
       {next && (
-        <Link to={`/projets/${next.slug}`} className="next" data-cursor="Suivant">
+        <Link to={`/projets/${next.slug}`} className="next" data-cursor={t('next_cursor')}>
           <div className="next__img"><Media url={next.cover_url} type={next.cover_type} autoPlay alt={next.title} /></div>
-          <div className="next__label wrap"><span className="label">Projet suivant</span><span className="next__title">{next.title} →</span></div>
+          <div className="next__label wrap"><span className="label">{t('next_project')}</span><span className="next__title">{next.title} →</span></div>
         </Link>
       )}
 

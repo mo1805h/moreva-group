@@ -4,8 +4,9 @@ import { supabase } from '../lib/supabase'
 import { uploadFile, slugify, guessType } from '../lib/media'
 import Media from '../components/Media'
 import { Text, Toggle, MediaPicker } from './ui'
+import { LangToggle } from './AdminSettings'
 
-const FIELDS = ['title', 'slug', 'location', 'year', 'category', 'status', 'area', 'client', 'summary', 'description', 'cover_url', 'cover_type', 'published', 'featured']
+const FIELDS = ['title', 'slug', 'location', 'year', 'category', 'status', 'area', 'client', 'summary', 'description', 'cover_url', 'cover_type', 'published', 'featured', 'title_en', 'location_en', 'category_en', 'status_en', 'client_en', 'summary_en', 'description_en']
 
 export default function ProjectEditor() {
   const { id } = useParams()
@@ -15,6 +16,7 @@ export default function ProjectEditor() {
   const [saved, setSaved] = useState('')
   const [uploading, setUploading] = useState('')
   const [videoUrl, setVideoUrl] = useState('')
+  const [lang, setLang] = useState('fr')
   const fileInput = useRef(null)
 
   useEffect(() => {
@@ -76,10 +78,11 @@ export default function ProjectEditor() {
     setMedia(copy)
     await Promise.all(copy.map((m, k) => supabase.from('project_media').update({ sort_order: k + 1 }).eq('id', m.id)))
   }
-  const captionMedia = async (m, caption) => {
-    setMedia(media.map((x) => (x.id === m.id ? { ...x, caption } : x)))
+  const captionMedia = (m, caption) => {
+    const key = lang === 'en' ? 'caption_en' : 'caption'
+    setMedia(media.map((x) => (x.id === m.id ? { ...x, [key]: caption } : x)))
   }
-  const saveCaption = (m) => supabase.from('project_media').update({ caption: m.caption }).eq('id', m.id)
+  const saveCaption = (m) => supabase.from('project_media').update({ caption: m.caption, caption_en: m.caption_en }).eq('id', m.id)
   const deleteMedia = async (m) => {
     if (!confirm('Retirer ce média du projet ?')) return
     await supabase.from('project_media').delete().eq('id', m.id)
@@ -97,11 +100,13 @@ export default function ProjectEditor() {
           <h1>{p.title || 'Sans titre'}</h1>
         </div>
         <div className="a-head__actions">
+          <LangToggle lang={lang} setLang={setLang} />
           {p.published && <a className="a-btn" href={`${import.meta.env.BASE_URL}projets/${p.slug}`} target="_blank" rel="noreferrer">Voir ↗</a>}
           <button className="a-btn a-btn--primary" onClick={save}>{saved === 'saving' ? 'Enregistrement…' : saved === 'ok' ? 'Enregistré ✓' : 'Enregistrer'}</button>
         </div>
       </div>
 
+      {lang === 'fr' && (
       <div className="a-card">
         <h2>Informations</h2>
         <div className="a-grid2">
@@ -121,6 +126,23 @@ export default function ProjectEditor() {
           <Toggle label="À la une (page d’accueil)" checked={p.featured} onChange={set('featured')} />
         </div>
       </div>
+      )}
+
+      {lang === 'en' && (
+        <div className="a-card">
+          <div className="a-banner">Version <strong>anglaise</strong> : le texte français s’affiche en gris. Laisse un champ vide pour garder le français. Photos et vidéos sont communes aux deux langues.</div>
+          <h2>Informations (anglais)</h2>
+          <div className="a-grid2">
+            <Text label="Titre" value={p.title_en} placeholder={p.title} onChange={set('title_en')} />
+            <Text label="Lieu" value={p.location_en} placeholder={p.location} onChange={set('location_en')} />
+            <Text label="Catégorie" value={p.category_en} placeholder={p.category} onChange={set('category_en')} />
+            <Text label="Statut" value={p.status_en} placeholder={p.status} onChange={set('status_en')} />
+            <Text label="Client" value={p.client_en} placeholder={p.client} onChange={set('client_en')} />
+          </div>
+          <Text label="Résumé" value={p.summary_en} placeholder={p.summary} onChange={set('summary_en')} multiline rows={2} />
+          <Text label="Description" hint="Laisse une ligne vide entre deux paragraphes." value={p.description_en} placeholder={p.description} onChange={set('description_en')} multiline rows={8} />
+        </div>
+      )}
 
       <div className="a-card">
         <h2>Image ou vidéo de couverture</h2>
@@ -149,7 +171,7 @@ export default function ProjectEditor() {
           {media.map((m, i) => (
             <div className="a-media__item" key={m.id}>
               <div className="a-media__preview"><Media url={m.url} type={m.type} autoPlay={m.type === 'video'} /></div>
-              <input placeholder="Légende (optionnel)" value={m.caption || ''} onChange={(e) => captionMedia(m, e.target.value)} onBlur={() => saveCaption(m)} />
+              <input placeholder={lang === 'en' ? (m.caption || 'Caption (optional)') : 'Légende (optionnel)'} value={(lang === 'en' ? m.caption_en : m.caption) || ''} onChange={(e) => captionMedia(m, e.target.value)} onBlur={() => saveCaption(m)} />
               <div className="a-media__tools">
                 <button onClick={() => moveMedia(i, -1)} disabled={i === 0} title="Avant">←</button>
                 <button onClick={() => moveMedia(i, 1)} disabled={i === media.length - 1} title="Après">→</button>

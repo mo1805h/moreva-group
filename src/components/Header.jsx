@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { useSettings } from '../lib/settings'
 import Clock from './Clock'
+import LangSwitch from './LangSwitch'
 
 export default function Header() {
   const { settings } = useSettings()
@@ -36,10 +37,13 @@ export default function Header() {
         <span>{settings.city}</span>
         <Clock timezone={settings.timezone} />
       </div>
-      <nav className="nav">
-        {links.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
-      </nav>
-      <button className="burger" onClick={() => setOpen(!open)} aria-label="Menu"><span /><span /></button>
+      <div className="header__right">
+        <nav className="nav">
+          {links.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
+        </nav>
+        <LangSwitch />
+        <button className="burger" onClick={() => setOpen(!open)} aria-label="Menu"><span /><span /></button>
+      </div>
       <div className="menu-overlay">
         <nav>
           {links.map(([to, label], i) => (

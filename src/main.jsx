@@ -11,6 +11,8 @@ import Studio from './pages/Studio'
 import Contact from './pages/Contact'
 import Expertise from './pages/Expertise'
 import Cursor from './components/Cursor'
+import WhatsAppButton from './components/WhatsAppButton'
+import { LangProvider, useLang } from './lib/i18n'
 import '@fontsource-variable/archivo/wdth.css'
 import './styles.css'
 
@@ -25,6 +27,7 @@ function ScrollTop() {
 function Site() {
   const { settings } = useSettings()
   const { pathname } = useLocation()
+  const { t } = useLang()
   if (!settings) return <div className="loader"><span /></div>
   return (
     <>
@@ -38,10 +41,11 @@ function Site() {
           <Route path="/expertise" element={<Expertise />} />
           <Route path="/studio" element={<Studio />} />
           <Route path="/contact" element={<Contact />} />
-          <Route path="*" element={<main className="page wrap"><h1 className="page-title">Page introuvable</h1><Link to="/" className="link-line">← Accueil</Link></main>} />
+          <Route path="*" element={<main className="page wrap"><h1 className="page-title">{t('not_found')}</h1><Link to="/" className="link-line">{t('back_home')}</Link></main>} />
         </Routes>
       </div>
       <Footer />
+      <WhatsAppButton />
     </>
   )
 }
@@ -50,12 +54,14 @@ function App() {
   return (
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '')}>
       <ScrollTop />
+      <LangProvider>
       <SettingsProvider>
         <Routes>
           <Route path="/admin/*" element={<Suspense fallback={<div className="loader"><span /></div>}><Admin /></Suspense>} />
           <Route path="/*" element={<Site />} />
         </Routes>
       </SettingsProvider>
+      </LangProvider>
     </BrowserRouter>
   )
 }
