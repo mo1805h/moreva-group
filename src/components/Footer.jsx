@@ -25,8 +25,8 @@ export default function Footer() {
       <div className="cartouche">
         <div className="cartouche__cell cartouche__cell--brand">
           <span className="cartouche__k">{t('k_firm')}</span>
-          {settings.logo_url
-            ? <img className="cartouche__logo" src={settings.logo_url} alt={settings.company_name} />
+          {(settings.logo_full_url || settings.logo_url)
+            ? <img className={`cartouche__logo ${settings.logo_full_url ? 'cartouche__logo--full' : ''}`} src={settings.logo_full_url || settings.logo_url} alt={settings.company_name} />
             : <span className="cartouche__brand">{settings.company_name}</span>}
           <span className="cartouche__v">{settings.tagline}</span>
         </div>

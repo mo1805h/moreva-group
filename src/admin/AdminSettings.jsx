@@ -102,7 +102,9 @@ export default function AdminSettings() {
           <h2>Identité</h2>
           {fr && (
             <>
-              <MediaPicker label="Logo" hint="PNG ou SVG sur fond transparent, de préférence noir. Il s’affiche dans l’en-tête (en blanc sur les photos), dans le pied de page et comme icône d’onglet. Sans logo, le nom s’affiche en texte." accept="image/*" url={d.logo_url} type="image" onChange={(url) => set('logo_url', true)(url)} />
+              <MediaPicker label="Logo de l’en-tête (horizontal)" hint="PNG sur fond transparent, format allongé. Il passe automatiquement en blanc sur les photos. Sans logo, le nom s’affiche en texte." accept="image/*" url={d.logo_url} type="image" onChange={(url) => set('logo_url', true)(url)} />
+              <MediaPicker label="Logo complet (pied de page)" hint="Version complète avec le slogan, affichée en blanc dans le pied de page. Optionnel." accept="image/*" url={d.logo_full_url} type="image" onChange={(url) => set('logo_full_url', true)(url)} />
+              <MediaPicker label="Icône d’onglet (favicon)" hint="Image carrée, par exemple le symbole seul." accept="image/*" url={d.favicon_url} type="image" onChange={(url) => set('favicon_url', true)(url)} />
               <div className="a-grid2">
                 <Text label="Nom de l’entreprise" hint="Utilisé partout sur le site." value={d.company_name} onChange={set('company_name', true)} />
                 <Text label="Nom court" value={d.short_name} onChange={set('short_name', true)} />

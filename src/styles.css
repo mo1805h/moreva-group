@@ -84,7 +84,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .header--light { color: #fff; }
 .header--light::before { opacity: 0; }
 .logo { font-weight: 700; letter-spacing: .02em; font-size: 19px; font-variation-settings: 'wdth' 80; text-transform: uppercase; justify-self: start; }
-.logo img { height: 28px; width: auto; }
+.logo img { height: 38px; width: auto; display: block; }
+@media (max-width: 860px) { .logo img { height: 32px; } }
 .header--light .logo img { filter: brightness(0) invert(1); }
 .header__meta { display: flex; gap: 14px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; opacity: .75; }
 .header__meta .clock { font-variant-numeric: tabular-nums; }
@@ -382,6 +383,7 @@ a.plist__row:hover { padding-left: 16px; }
 .contact__info .wa-btn:hover { color: var(--paper); border-color: transparent; }
 
 /* ---------------- logo in footer, smaller team cards ---------------- */
+.cartouche__logo--full { height: 120px !important; max-width: 100% !important; margin: 6px 0 10px !important; }
 .cartouche__logo { height: 44px; width: auto; max-width: 260px; object-fit: contain; object-position: left; filter: brightness(0) invert(1); margin: 2px 0 6px; }
 .team__grid { grid-template-columns: repeat(auto-fill, minmax(170px, 210px)); }
 .member__img { aspect-ratio: 4 / 5; }

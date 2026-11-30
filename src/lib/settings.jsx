@@ -10,6 +10,8 @@ export const DEFAULTS = {
   tagline: 'Architecture & Construction',
   accent_color: '#b4532a',
   logo_url: '',
+  logo_full_url: '',
+  favicon_url: '',
   hero: { title: '', subtitle: '', media_url: '', media_type: 'image' },
   intro: { label: '', text: '' },
   studio: { title: 'Le studio', text: '', image_url: '', stats: [] },
@@ -63,9 +65,9 @@ export function SettingsProvider({ children }) {
     if (settings.seo?.title) document.title = settings.seo.title
     const meta = document.querySelector('meta[name="description"]')
     if (meta && settings.seo?.description) meta.setAttribute('content', settings.seo.description)
-    if (settings.logo_url) {
+    if (settings.favicon_url) {
       const icon = document.querySelector('link[rel="icon"]')
-      if (icon) { icon.href = settings.logo_url; icon.removeAttribute('type') }
+      if (icon) { icon.href = settings.favicon_url; icon.removeAttribute('type') }
     }
   }, [settings])
 
