@@ -385,3 +385,9 @@ a.plist__row:hover { padding-left: 16px; }
 .cartouche__logo { height: 44px; width: auto; max-width: 260px; object-fit: contain; object-position: left; filter: brightness(0) invert(1); margin: 2px 0 6px; }
 .team__grid { grid-template-columns: repeat(auto-fill, minmax(170px, 210px)); }
 .member__img { aspect-ratio: 4 / 5; }
+
+/* overflow + crowded header fixes */
+html, body { overflow-x: clip; }
+.gallery, .featured__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.lang, .nav a { white-space: nowrap; }
+@media (max-width: 1180px) { .header__meta { display: none; } .header { grid-template-columns: auto 1fr; } .header__right { gap: 26px; } .nav { gap: 22px; } }
