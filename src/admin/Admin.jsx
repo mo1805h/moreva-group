@@ -39,7 +39,7 @@ function Login({ firstSetup }) {
       <form onSubmit={submit} className="a-login__box">
         <p className="a-login__brand">Admin</p>
         <h1>{mode === 'signup' ? 'Créer le compte administrateur' : mode === 'reset' ? 'Mot de passe oublié' : 'Connexion'}</h1>
-        {mode === 'signup' && <p className="a-muted">Le premier compte créé devient l’unique administrateur du site.</p>}
+        {mode === 'signup' && <p className="a-muted">Réservé à l’adresse e-mail autorisée. Ton compte est activé immédiatement, sans e-mail de confirmation.</p>}
         <label className="a-field"><span className="a-field__label">E-mail</span><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
         {mode !== 'reset' && (
           <label className="a-field"><span className="a-field__label">Mot de passe</span><input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} /></label>

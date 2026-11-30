@@ -131,7 +131,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .slide__media { position: absolute; inset: 0; }
 .slide--hero .slide__media { animation: heroZoom 16s var(--ease) both; }
 @keyframes heroZoom { from { transform: scale(1.1); } to { transform: scale(1); } }
-.slide__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }
+.slide__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,.08) 18%, rgba(0,0,0,.05) 40%, rgba(0,0,0,.35) 62%, rgba(0,0,0,.72) 100%); }
+.project__hero { position: relative; }
+.project__hero::after { content: ''; position: absolute; inset: 0 0 auto; height: 160px; background: linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,0)); pointer-events: none; }
 .slide__content { position: absolute; left: var(--pad); right: var(--pad); bottom: 26px; }
 .slide__kicker { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; margin: 0 0 14px; opacity: .85; animation: rise 1.2s .2s var(--ease) both; }
 .hero-title {
